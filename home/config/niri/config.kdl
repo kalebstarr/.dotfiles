@@ -126,6 +126,10 @@ overview {
 // This line starts waybar, a commonly used bar for Wayland compositors.
 environment {
   XDG_CURRENT_DESKTOP "niri"
+  // GTK >= 4.20 on Wayland leaves dead keys/compose to an input method.
+  // Without IBus/Fcitx, ^ ` ´ are swallowed in GTK4 apps (e.g. Ghostty).
+  // "simple" restores GTK's built-in handling. Remove if an IME is added.
+  GTK_IM_MODULE "simple"
 }
 hotkey-overlay {
     skip-at-startup
