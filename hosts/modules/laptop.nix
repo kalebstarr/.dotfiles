@@ -56,7 +56,7 @@
   services.upower.enable = true;
   services.resolved.enable = true;
 
-  # Dev with Arduino and IOT devices
+  # PlatformIO udev rules: flash Arduino/ESP32 boards without root
   services.udev.packages = with pkgs; [
     platformio-core.udev
   ];

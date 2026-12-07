@@ -2,7 +2,6 @@
 
 {
   imports = [
-    # Stub until install day; replace with the generated one.
     ./hardware-configuration.nix
     ./razer.nix
     ../modules/laptop.nix

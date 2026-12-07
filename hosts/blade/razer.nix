@@ -31,13 +31,13 @@ let
     };
 in
 {
-  # R3: headphone jack and headset mic
+  # Headphone jack and headset mic
   hardware.firmware = [ hpAmpFirmware ];
   boot.extraModprobeConfig = ''
     options snd-hda-intel patch=${hpAmpFw},${hpAmpFw},${hpAmpFw}
   '';
 
-  # R4: AMD iGPU + NVIDIA dGPU in PRIME offload mode
+  # AMD iGPU + NVIDIA dGPU in PRIME offload mode
   hardware.amdgpu.initrd.enable = true;
   services.xserver.videoDrivers = [
     "amdgpu"
@@ -81,10 +81,10 @@ in
     ''
   );
 
-  # R5: firmware for Intel AX210 Wi-Fi/Bluetooth and amdgpu
+  # Firmware for Intel AX210 Wi-Fi/Bluetooth and amdgpu
   hardware.enableRedistributableFirmware = true;
 
-  # R6: keyboard/logo lighting (1532:0270)
+  # Keyboard/logo lighting (1532:0270)
   hardware.openrazer = {
     enable = true;
     users = [ "kaleb" ];

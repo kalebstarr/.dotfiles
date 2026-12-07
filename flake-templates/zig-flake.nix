@@ -22,7 +22,7 @@
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
             zig
-            # zls
+            # zls # pins zls to this zig; nixvim falls back to its own otherwise
             # gdb
           ];
 
