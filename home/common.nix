@@ -36,6 +36,7 @@
         python3
         proton-pass-cli
         proton-drive-cli
+        bubblewrap
       ]
     );
   };
