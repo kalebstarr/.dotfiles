@@ -15,11 +15,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nixos-wsl = {
-      url = "github:nix-community/NixOS-WSL";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
   };
 
@@ -28,7 +23,6 @@
       nixpkgs,
       home-manager,
       nixvim,
-      nixos-wsl,
       nixos-hardware,
       ...
     }@inputs:
@@ -36,7 +30,6 @@
       mkHost =
         {
           hostModule,
-          homeModule,
           extraModules ? [ ],
         }:
         nixpkgs.lib.nixosSystem {
@@ -53,7 +46,7 @@
               home-manager = {
                 useGlobalPkgs = true;
                 useUserPackages = true;
-                users.kaleb = import homeModule;
+                users.kaleb = import ./home;
                 extraSpecialArgs = { inherit inputs; };
                 backupFileExtension = "backup";
               };
@@ -64,13 +57,11 @@
     {
       nixosConfigurations.thinkpad = mkHost {
         hostModule = ./hosts/thinkpad;
-        homeModule = ./home/laptop.nix;
         extraModules = [ nixos-hardware.nixosModules.lenovo-thinkpad-t14-intel-gen1 ];
       };
 
       nixosConfigurations.blade = mkHost {
         hostModule = ./hosts/blade;
-        homeModule = ./home/laptop.nix;
         extraModules = with nixos-hardware.nixosModules; [
           common-cpu-amd
           common-cpu-amd-pstate
@@ -79,11 +70,6 @@
           common-pc-laptop
           common-pc-laptop-ssd
         ];
-      };
-
-      nixosConfigurations.wsl = mkHost {
-        hostModule = ./hosts/wsl;
-        homeModule = ./home/wsl.nix;
       };
     };
 

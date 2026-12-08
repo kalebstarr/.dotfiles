@@ -1,5 +1,5 @@
 # Razer Blade 14 (2021, RZ09-0370): Ryzen 9 5900HX + RTX 3070 Mobile.
-# Everything Razer-specific lives here; the shared laptop base is ../modules/laptop.nix.
+# Everything Razer-specific lives here; the shared base is ../common.nix.
 { pkgs, lib, ... }:
 
 let

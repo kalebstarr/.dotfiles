@@ -4,7 +4,6 @@
   imports = [
     ./hardware-configuration.nix
     ./razer.nix
-    ../modules/laptop.nix
   ];
 
   networking.hostName = "blade";

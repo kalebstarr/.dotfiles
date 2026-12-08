@@ -3,7 +3,6 @@
 {
   imports = [
     ./hardware-configuration.nix
-    ../modules/laptop.nix
   ];
 
   networking.hostName = "thinkpad";
