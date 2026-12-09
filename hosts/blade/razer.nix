@@ -61,6 +61,16 @@ in
     };
   };
 
+  # NVIDIA caps each shader disk cache at 1 GiB and prunes past that, so DXVK/vkd3d games
+  # with huge shader sets recompile and stutter every session. Steam's own
+  # per-launch SKIP_CLEANUP isn't enough; it has to be set session-wide, together with a
+  # bigger size (setting the size only for some apps makes the others shrink and wipe it).
+  # https://github.com/ValveSoftware/steam-for-linux/issues/11392
+  environment.sessionVariables = {
+    __GL_SHADER_DISK_CACHE_SIZE = "10737418240"; # 10 GiB
+    __GL_SHADER_DISK_CACHE_SKIP_CLEANUP = "1";
+  };
+
   # The HDMI/DP ports are wired to the NVIDIA dGPU. When docked, render niri there so
   # frames for the external display aren't drawn on the iGPU and copied across (adds
   # latency). Undocked, leave niri on the iGPU so the dGPU can sleep.
