@@ -2,48 +2,66 @@
 
 {
 
-  home.packages = with pkgs; [
-    (pkgs.writeShellScriptBin "ts" ''
-      set -euo pipefail
+  home.packages = [
+    (pkgs.writeShellApplication {
+      name = "ts";
+      # tmux and nvim come from programs.tmux / nixvim via PATH.
+      text = ''
+        usage() { echo "Usage: ts [-n|--name NAME] [-w|--windows COUNT]"; }
+        die() { echo "ts: $*" >&2; exit 1; }
 
-      session_name=$(basename "$PWD" | sed 's/^\.*//')
-      extra_windows=1
+        session_name=$(basename "$PWD")
+        extra_windows=1
 
-      while [[ $# -gt 0 ]]; do
-        case $1 in
-          -n|--name)
-            if [[ -z "''${2:-}" ]]; then echo "Error: Name required"; exit 1; fi
-            session_name="$2"
-            shift 2
-            ;;
-          -w|--windows)
-            if [[ -z "''${2:-}" ]]; then echo "Error: Window count required"; exit 1; fi
-            extra_windows="$2"
-            shift 2
-            ;;
-          *)
-            echo "Usage: ts [-n|--name NAME] [-w|--windows COUNT]"
-            exit 1
-            ;;
-        esac
-      done
-
-      if ! [[ "$extra_windows" =~ ^[0-9]+$ ]] || [ "$extra_windows" -lt 1 ]; then
-        echo "Error: Window count must be an integer >= 1"
-        exit 1
-      fi
-
-      if ! tmux has-session -t "$session_name" 2>/dev/null; then
-        tmux new-session -d -s "$session_name" -n nvim
-        tmux send-keys -t "$session_name:nvim" "nvim ." Enter
-
-        for ((i=1; i<=extra_windows; i++)); do
-          tmux new-window -t "$session_name"
+        while [[ $# -gt 0 ]]; do
+          case $1 in
+            -n|--name)
+              [[ -n "''${2:-}" ]] || die "$1 requires a name"
+              session_name=$2
+              shift 2
+              ;;
+            -w|--windows)
+              [[ -n "''${2:-}" ]] || die "$1 requires a count"
+              extra_windows=$2
+              shift 2
+              ;;
+            -h|--help)
+              usage
+              exit 0
+              ;;
+            *)
+              usage >&2
+              exit 1
+              ;;
+          esac
         done
-      fi
 
-      tmux attach-session -t "$session_name:nvim"
-    '')
+        # Strip leading dots (".dotfiles" -> "dotfiles") and replace characters
+        # tmux treats as target separators.
+        session_name=$(sed -e 's/^\.*//' -e 's/[.:]/_/g' <<< "$session_name")
+        [[ -n $session_name ]] || die "session name is empty"
+
+        [[ $extra_windows =~ ^[0-9]+$ ]] || die "window count must be a non-negative integer"
+        extra_windows=$((10#$extra_windows))
+
+        # "=name:" makes tmux match the session name exactly, not by prefix.
+        target="=$session_name:"
+
+        if ! tmux has-session -t "$target" 2>/dev/null; then
+          tmux new-session -d -s "$session_name" -n nvim -c "$PWD"
+          tmux send-keys -t "''${target}nvim" "nvim ." Enter
+          for ((i = 0; i < extra_windows; i++)); do
+            tmux new-window -d -t "$target" -c "$PWD"
+          done
+        fi
+
+        if [[ -n ''${TMUX:-} ]]; then
+          exec tmux switch-client -t "$target"
+        else
+          exec tmux attach-session -t "$target"
+        fi
+      '';
+    })
   ];
 
 }
