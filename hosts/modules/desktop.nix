@@ -16,12 +16,7 @@
     xwayland-satellite
     papirus-icon-theme
     bibata-cursors
-    piper
   ];
-
-  # Logitech G502 X Plus: ratbagd/Piper write DPI, buttons and lighting to the
-  # mouse's onboard memory; Solaar handles the Lightspeed receiver and battery.
-  services.ratbagd.enable = true;
 
   programs = {
     niri.enable = true;
